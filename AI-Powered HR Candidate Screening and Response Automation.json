@@ -1,0 +1,890 @@
+{
+  "name": "AI-Powered HR Candidate Screening and Response Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1AJGyFYt-0iPbDFX5wt2NjxALXfbx1haAJXNhrYK4lJA",
+          "mode": "list",
+          "cachedResultName": "Job Applications",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AJGyFYt-0iPbDFX5wt2NjxALXfbx1haAJXNhrYK4lJA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 596998977,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AJGyFYt-0iPbDFX5wt2NjxALXfbx1haAJXNhrYK4lJA/edit#gid=596998977"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "bf95f22e-241d-4748-be6d-b078401e7c80",
+      "name": "New Candidate Application",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        496
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "f64iYLuPqFJrkhzd",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ebf11734-461e-49af-99d4-03d6f68c1f06",
+              "name": "fullName",
+              "value": "={{ $json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-1",
+              "name": "email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "jobTitle",
+              "value": "={{ $json['Job Designation'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a7ed69ab-0d2a-48cd-b80a-c0ebe6f6561f",
+              "name": "experience",
+              "value": "={{ $json['Experience in years'] }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2a4a27f6-b2ba-4986-9339-0f38b942c2ca",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        688,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.Processed }}",
+              "operator": {
+                "type": "string",
+                "operation": "empty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "91a0d701-117e-4cf8-818d-7a53f2257004",
+      "name": "Check if Processed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "candidateName",
+              "value": "={{ $json.fullName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "email",
+              "value": "={{ $json['Email'] || $json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6c8c1d6f-8650-417d-b5cf-4557d4bb0e92",
+      "name": "Normalize Candidate Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        928,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1000,
+          "temperature": 0.2
+        }
+      },
+      "id": "444f764c-4a94-4413-9f5c-606c21cbc5bc",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1072,
+        720
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "L1qDQ80FrFniLHVl",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"status\": \"Shortlisted\",\n\t\"score\": 85,\n\t\"reasoning\": \"Strong technical background with relevant experience\",\n\t\"strengths\": [\"5 years Python experience\", \"Led team of 3 developers\"],\n\t\"concerns\": [\"No cloud certification mentioned\"],\n\t\"recommendation\": \"Schedule technical interview\"\n}"
+      },
+      "id": "7c32183d-41cc-42f5-9702-aadebee98f7e",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1376,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Candidate Information:\nName: {{ $json.candidateName }}\nEmail: {{ $json.email }}\nPhone: {{ $json.phone }}\nYears of Experience: {{ $json.experience }}\nEducation: {{ $json.education }}\nSkills: {{ $json.skills }}\nResume/Cover Letter: {{ $json.resumeText }}\n\nJob Requirements (from configuration):\nPosition: {{ $('Workflow Configuration').item.json.jobTitle }}\nRequirements: {{ $('Workflow Configuration').item.json.jobRequirements }}\n\nEvaluate this candidate thoroughly.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert HR recruiter evaluating candidates for job positions. Analyze the candidate's qualifications against the job requirements.\n\nYour evaluation must include:\n1. Overall status: Choose EXACTLY one of these values: 'Shortlisted', 'Needs Review', or 'Rejected'\n2. Numerical score (0-100) based on qualification match\n3. Detailed reasoning for your decision\n4. List of key strengths (array of strings)\n5. List of concerns or gaps (array of strings)\n6. Specific recommendation for next steps\n\nScoring Guidelines:\n- 80-100: Shortlisted (strong match, proceed to interview)\n- 50-79: Needs Review (potential fit, requires HR assessment)\n- 0-49: Rejected (insufficient qualifications)\n\nBe thorough, fair, and objective in your assessment. Return structured JSON output with all required fields."
+        }
+      },
+      "id": "ab114d32-9108-4168-8990-c510392ba832",
+      "name": "Evaluate Candidate",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "status",
+              "value": "={{ $json.output.status }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "score",
+              "value": "={{ $json.output.score }}",
+              "type": "number"
+            },
+            {
+              "id": "id-3",
+              "name": "reasoning",
+              "value": "={{ $json.output.reasoning }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "strengths",
+              "value": "={{ $json.output.strengths.join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "concerns",
+              "value": "={{ $json.output.concerns.join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "recommendation",
+              "value": "={{ $json.output.recommendation }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "candidateName",
+              "value": "={{ $('Normalize Candidate Data').item.json.candidateName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "email",
+              "value": "={{ $('Normalize Candidate Data').item.json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9cd10993-619a-4728-b799-7a92f65099ac",
+      "name": "Extract AI Decision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1504,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "Shortlisted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "67e30277-f4af-46f9-ada4-bf310c3f5f53"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Shortlisted"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "Needs Review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "be5d9ca8-4160-4f3d-b5ab-9c8827568b07"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Needs Review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "Rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "83d762c8-4e16-496b-bd10-b39cc7ba109e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rejected"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "98761938-bafb-422d-9fab-86faf7b2e4de",
+      "name": "Route by Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1728,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "=",
+        "subject": "=Congratulations! Next Steps for {{ $('Workflow Configuration').item.json.jobTitle }} Position",
+        "message": "=<h2>Dear {{ $json.candidateName }},</h2>\n\n<p>Thank you for applying for the <strong>{{ $('Workflow Configuration').item.json.jobTitle }}</strong> position at our company.</p>\n\n<p>We are pleased to inform you that your application has been <strong>shortlisted</strong> for the next stage of our recruitment process!</p>\n\n<h3>Your Evaluation Summary:</h3>\n<ul>\n<li><strong>Score:</strong> {{ $json.score }}/100</li>\n<li><strong>Key Strengths:</strong> {{ $json.strengths }}</li>\n</ul>\n\n<h3>Next Steps:</h3>\n<p>{{ $json.recommendation }}</p>\n\n<p>Our HR team will contact you within 2-3 business days to schedule your interview. Please keep an eye on your email and phone.</p>\n\n<p>If you have any questions in the meantime, please don't hesitate to reach out.</p>\n\n<p>Best regards,<br>\n<strong>HR Team</strong></p>",
+        "options": {}
+      },
+      "id": "49cd945e-72e9-4f77-abcb-87ef31f867aa",
+      "name": "Send Interview Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1952,
+        304
+      ],
+      "webhookId": "4e60c51e-ad08-4670-af21-1cb9c7750eba",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3x8co58yXTaUH0jS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "<__PLACEHOLDER_VALUE__Select the same document as the trigger__>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "<__PLACEHOLDER_VALUE__Select the same sheet as the trigger__>"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "Status": "Shortlisted",
+            "Processed": "YES",
+            "Score": "={{ $json.score }}",
+            "AI Reasoning": "={{ $json.reasoning }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Processed",
+              "displayName": "Processed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Reasoning",
+              "displayName": "AI Reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2eaa4ebd-22bf-430f-aef6-e6d8a9e9f806",
+      "name": "Update Sheet - Shortlisted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2176,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Nuh1ZipuQOi4Sx1B",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalize Candidate Data').item.json.Email }}",
+        "subject": "=HR Review Required: Candidate {{ $json.candidateName }}",
+        "message": "=<h2>HR Review Required</h2>\n\n<p>A candidate application requires your review and assessment.</p>\n\n<h3>Candidate Details:</h3>\n<ul>\n<li><strong>Name:</strong> {{ $json.candidateName }}</li>\n<li><strong>Email:</strong> {{ $json.email }}</li>\n<li><strong>Position:</strong> {{ $('Workflow Configuration').item.json.jobTitle }}</li>\n<li><strong>AI Score:</strong> {{ $json.score }}/100</li>\n</ul>\n\n<h3>AI Evaluation:</h3>\n<p><strong>Status:</strong> Needs Review</p>\n<p><strong>Reasoning:</strong> {{ $json.reasoning }}</p>\n\n<h3>Strengths:</h3>\n<p>{{ $json.strengths }}</p>\n\n<h3>Concerns:</h3>\n<p>{{ $json.concerns }}</p>\n\n<h3>Recommendation:</h3>\n<p>{{ $json.recommendation }}</p>\n\n<p>Please review the candidate's full application in the Google Sheet and make a final decision.</p>\n\n<p>Best regards,<br>\n<strong>Automated HR Screening System</strong></p>",
+        "options": {}
+      },
+      "id": "b0fb5fb5-2788-4349-9c11-10f8f2583305",
+      "name": "Notify HR",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1952,
+        496
+      ],
+      "webhookId": "64b37b2c-037f-4baa-ace3-e3297315b4b5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3x8co58yXTaUH0jS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1AJGyFYt-0iPbDFX5wt2NjxALXfbx1haAJXNhrYK4lJA",
+          "mode": "list",
+          "cachedResultName": "Job Applications",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AJGyFYt-0iPbDFX5wt2NjxALXfbx1haAJXNhrYK4lJA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 596998977,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AJGyFYt-0iPbDFX5wt2NjxALXfbx1haAJXNhrYK4lJA/edit#gid=596998977"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Processed": "yes",
+            "Timestamp": "={{ $('New Candidate Application').item.json.Timestamp }}"
+          },
+          "matchingColumns": [
+            "Timestamp"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Designation",
+              "displayName": "Job Designation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Experience in years",
+              "displayName": "Experience in years",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message (Optional)",
+              "displayName": "Message (Optional)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Processed",
+              "displayName": "Processed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "cb72c889-aebb-4bb2-a01f-ad16b8e554e4",
+      "name": "Update Sheet - Needs Review",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2176,
+        496
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Nuh1ZipuQOi4Sx1B",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Thank you for your application - {{ $('Workflow Configuration').item.json.jobTitle }} Position",
+        "message": "=<h2>Dear {{ $json.candidateName }},</h2>\n\n<p>Thank you for taking the time to apply for the <strong>{{ $('Workflow Configuration').item.json.jobTitle }}</strong> position at our company.</p>\n\n<p>We appreciate your interest in joining our team. After careful review of your application, we regret to inform you that we will not be moving forward with your candidacy at this time.</p>\n\n<p>This decision was not easy, as we received many qualified applications. While your background and experience are impressive, we have decided to proceed with candidates whose qualifications more closely align with our current requirements.</p>\n\n<p>We encourage you to:</p>\n<ul>\n<li>Keep an eye on our careers page for future opportunities that may be a better fit</li>\n<li>Connect with us on LinkedIn to stay updated on new openings</li>\n<li>Consider applying again when you see a position that matches your skills and experience</li>\n</ul>\n\n<p>We wish you the very best in your job search and future career endeavors.</p>\n\n<p>Thank you again for your interest in our company.</p>\n\n<p>Best regards,<br>\n<strong>HR Team</strong></p>",
+        "options": {}
+      },
+      "id": "fbf44759-adbc-4d30-b9b2-9c9ebce90f0e",
+      "name": "Send Rejection Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1952,
+        688
+      ],
+      "webhookId": "6207e501-3de8-419f-844a-1adfc3f590b5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3x8co58yXTaUH0jS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "<__PLACEHOLDER_VALUE__Select the same Google Sheet document used in the trigger__>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "<__PLACEHOLDER_VALUE__Select the same sheet used in the trigger__>"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "Status": "Rejected",
+            "Processed": "YES",
+            "Score": "={{ $json.score }}",
+            "AI Reasoning": "={{ $json.reasoning }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Processed",
+              "displayName": "Processed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Reasoning",
+              "displayName": "AI Reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1928b403-5224-4384-8beb-31c98ef9f982",
+      "name": "Update Sheet - Rejected",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2176,
+        688
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Nuh1ZipuQOi4Sx1B",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "New Candidate Application": {
+      "main": [
+        [
+          {
+            "node": "Check if Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Normalize Candidate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Processed": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Candidate Data": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Evaluate Candidate",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Evaluate Candidate",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Candidate": {
+      "main": [
+        [
+          {
+            "node": "Extract AI Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract AI Decision": {
+      "main": [
+        [
+          {
+            "node": "Route by Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Decision": {
+      "main": [
+        [
+          {
+            "node": "Send Interview Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify HR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Rejection Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Interview Email": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet - Shortlisted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify HR": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet - Needs Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Rejection Email": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet - Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "94af18ef-1627-4d8a-a990-e4458fbd36d4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2a7845a07130d381c93a165435975ff3a224d47cbdd187062c54010eb222f548"
+  },
+  "id": "8dP-J3868KNQKyQXSw18-",
+  "tags": []
+}
